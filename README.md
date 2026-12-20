@@ -21,7 +21,7 @@
 这台电脑 ~/.dsh                        同步空间（Git 仓库 / 文件夹）                    新电脑 ~/.dsh
 ┌──────────────────┐   扫描·打包       ┌──────────────────────────┐    预览·合并·应用    ┌──────────────────┐
 │ 插件 技能 MCP     │ ───────────────▶ │ head.json  snapshots/    │ ──────────────────▶ │ 插件 技能 MCP     │
-│ 模型 设置 标签    │ ◀─────────────── │ objects/  manifest.json  │ ◀────────────────── │ 模型 设置 标签    │
+│ 模型 设置 标签    │ ◀─────────────── │ objects/  dsh-sync.json  │ ◀────────────────── │ 模型 设置 标签    │
 └──────────────────┘   拉取·三方合并    └──────────────────────────┘    上传本地改动      └──────────────────┘
 ```
 
@@ -154,7 +154,7 @@ dsh plugin --profile desktop add file:<克隆目录的绝对路径>
   - 加密：口令经 **scrypt**（N=32768, r=8, p=1）派生 256 位密钥，**AES-256-GCM** 加密并认证；密文是自描述的 JSON 信封。
   - 口令只保存在当前 DSH 进程内存中，**绝不写入磁盘、同步空间或日志**；DSH 退出即忘。未解锁时凭据包显示「待解锁」，不阻塞其他同步。
 - **Git 认证**：使用本机 Git 凭据管理器或 SSH key；插件自身不保存 Git 令牌。
-- **可审计**：同步空间是普通文件 + JSON（`manifest.json`、`head.json`、`snapshots/`、`objects/`），对象的键就是内容的 SHA-256，可随时用 Git 或文件管理器检查。
+- **可审计**：同步空间是普通文件 + JSON（`dsh-sync.json`、`head.json`、`snapshots/`、`objects/`），对象的键就是内容的 SHA-256，可随时用 Git 或文件管理器检查。
 - **不静默破坏**：覆盖、删除、移除类操作都需要你的明确选择。
 
 > ⚠️ 请务必把同步个人环境的 Git 仓库设为**私有**。如果误用公开仓库，任何人 clone 后都能看到你同步上去的技能与配置。
@@ -165,10 +165,10 @@ dsh plugin --profile desktop add file:<克隆目录的绝对路径>
 
 ```
 <目的地>/
-├── manifest.json          # { kind: "dsh-sync-space", format: 1, spaceId, createdAt, ... }
+├── dsh-sync.json          # { kind: "dsh-sync-space", format: 1, spaceId, createdAt, ... }
 ├── head.json              # { kind: "dsh-sync-head", format: 1, spaceId, revision, items: [{ id, category, name, hash, blob, meta, ... }] }
 ├── snapshots/<rev>.json   # 每个修订的完整快照（用于历史与恢复）
-└── objects/<sha256>       # 内容寻址的对象（JSON 或二进制）
+└── objects/<前2位>/<sha256>  # 按哈希前缀分片的内容寻址对象（JSON 或二进制）
 ```
 
 - 条目 ID 形如 `plugin:<profile>:<包名>`、`skill:user:<技能名>`、`skillstate:<技能名>`、`mcp:<id>`、`setting:<id>`、`memory:user`。

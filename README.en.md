@@ -21,7 +21,7 @@ You tuned DSH on your home computer: installed a bunch of plugins, collected doz
 this computer ~/.dsh                    sync space (Git repo / folder)                   new computer ~/.dsh
 ┌──────────────────┐   scan & pack    ┌──────────────────────────┐   preview & apply   ┌──────────────────┐
 │ plugins  skills   │ ───────────────▶ │ head.json  snapshots/    │ ──────────────────▶ │ plugins  skills   │
-│ MCP  models  etc. │ ◀─────────────── │ objects/  manifest.json  │ ◀────────────────── │ MCP  models  etc. │
+│ MCP  models  etc. │ ◀─────────────── │ objects/  dsh-sync.json  │ ◀────────────────── │ MCP  models  etc. │
 └──────────────────┘  pull & 3-way     └──────────────────────────┘    push local edits └──────────────────┘
 ```
 
@@ -154,7 +154,7 @@ Changes are tracked per **item** (one skill, one plugin, one MCP server, one set
   - Encryption: **scrypt** (N=32768, r=8, p=1) derives a 256-bit key, **AES-256-GCM** encrypts and authenticates; the ciphertext is a self-describing JSON envelope.
   - The passphrase lives only in the current DSH process memory — **never written to disk, the sync space or logs**; forgotten on exit. While locked, the vault shows "pending unlock" and does not block other items.
 - **Git auth**: your local Git credential manager or SSH key. The plugin stores no Git tokens.
-- **Auditable**: a sync space is ordinary files + JSON (`manifest.json`, `head.json`, `snapshots/`, `objects/`); object keys are SHA-256 content hashes.
+- **Auditable**: a sync space is ordinary files + JSON (`dsh-sync.json`, `head.json`, `snapshots/`, `objects/`); object keys are SHA-256 content hashes.
 - **No silent destruction**: overwrites, deletions and removals always require your explicit choice.
 
 > ⚠️ Keep the Git repository holding your personal environment **private**. If it is public, anyone can clone it and read the skills and configs you synced.
@@ -165,10 +165,10 @@ Changes are tracked per **item** (one skill, one plugin, one MCP server, one set
 
 ```
 <destination>/
-├── manifest.json          # { kind: "dsh-sync-space", format: 1, spaceId, createdAt, ... }
+├── dsh-sync.json          # { kind: "dsh-sync-space", format: 1, spaceId, createdAt, ... }
 ├── head.json              # { kind: "dsh-sync-head", format: 1, spaceId, revision, items: [{ id, category, name, hash, blob, meta, ... }] }
 ├── snapshots/<rev>.json   # full snapshot per revision (history & restore)
-└── objects/<sha256>       # content-addressed objects (JSON or binary)
+└── objects/<first 2 hex>/<sha256>  # sharded content-addressed objects (JSON or binary)
 ```
 
 - Item IDs look like `plugin:<profile>:<name>`, `skill:user:<skill>`, `skillstate:<skill>`, `mcp:<id>`, `setting:<id>`, `memory:user`.
