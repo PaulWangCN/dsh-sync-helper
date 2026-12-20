@@ -1,0 +1,5 @@
+# dsh-sync-helper bundle patch: mounts the host routes and the web
+# "Settings → Sync Helper" panel in a DSH profile.
+- insert:
+    - id: dsh-sync-helper
+      name: 'dsh-sync-helper'
